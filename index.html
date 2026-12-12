@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerta em Vale do Ferro — Sala de Fuga Digital</title>
+<style>
+  :root{
+    --bg:#0f1624; --painel:#18233a; --painel2:#1f2c47; --linha:#33476e;
+    --texto:#eef2f8; --suave:#b7c3d8; --ambar:#f5b942; --verde:#4cc38a; --verm:#ff7b72; --azul:#7cb6ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--texto);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  button,input{font:inherit}
+  h1,h2,h3{line-height:1.2;margin:.2em 0 .5em}
+  .oculto{display:none!important}
+  :focus-visible{outline:3px solid var(--ambar);outline-offset:3px}
+
+  /* Ecrã inicial e final */
+  .ecra{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+        background:linear-gradient(rgba(10,15,28,.72),rgba(10,15,28,.9)),url("imagens/00_capa_vale_do_ferro.png") center/cover no-repeat}
+  .cartao{background:rgba(24,35,58,.95);border:1px solid var(--linha);border-radius:14px;max-width:820px;width:100%;padding:28px 30px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .cartao h1{color:var(--ambar);font-size:2rem}
+  .cartao ul{padding-left:1.2em}
+  .etiqueta{display:inline-block;background:var(--painel2);border:1px solid var(--linha);border-radius:99px;padding:2px 12px;margin:0 6px 6px 0;font-size:.9rem;color:var(--suave)}
+
+  .btn{background:var(--ambar);color:#1a1300;border:0;border-radius:10px;padding:12px 22px;font-weight:700;cursor:pointer;min-height:48px}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.sec{background:var(--painel2);color:var(--texto);border:1px solid var(--linha)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  /* Barra superior */
+  header{position:sticky;top:0;z-index:20;background:#0b111d;border-bottom:1px solid var(--linha);
+         display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 14px}
+  header .titulo{font-weight:800;color:var(--ambar)}
+  header .info{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-left:auto}
+  #relogio{font-variant-numeric:tabular-nums;font-weight:700;background:var(--painel2);padding:4px 10px;border-radius:8px}
+  #relogio.fim{color:var(--verm)}
+  nav{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px;background:#0d1422;border-bottom:1px solid var(--linha)}
+  nav button{background:var(--painel);color:var(--suave);border:1px solid var(--linha);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:40px}
+  nav button[aria-current="true"]{border-color:var(--ambar);color:var(--texto)}
+  nav button.feito::after{content:" ✓";color:var(--verde)}
+  nav button:disabled{opacity:.35;cursor:not-allowed}
+
+  main{max-width:1200px;margin:0 auto;padding:14px}
+  .cabecalho-sala h2{margin:.1em 0 .2em}
+  .cabecalho-sala p{margin:0 0 10px;color:var(--suave)}
+
+  /* Cenário com zonas clicáveis */
+  .cena{position:relative;width:100%;aspect-ratio:1672/941;border-radius:12px;overflow:hidden;border:1px solid var(--linha);background:#000}
+  .cena img{width:100%;height:100%;display:block}
+  .zona{position:absolute;background:transparent;border:2px dashed rgba(245,185,66,.0);border-radius:10px;cursor:pointer;padding:0}
+  .zona:hover,.zona:focus-visible{border-color:var(--ambar);background:rgba(245,185,66,.12)}
+  .zona .marca{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;
+               background:rgba(11,17,29,.85);border:2px solid var(--ambar);color:var(--ambar);
+               font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .zona.vista .marca{border-color:var(--verde);color:var(--verde)}
+  .legenda-zonas{font-size:.9rem;color:var(--suave);margin:6px 0 0}
+
+  /* Lista de pistas (alternativa em texto às zonas) */
+  .lista-pistas{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .lista-pistas button{background:var(--painel);border:1px solid var(--linha);color:var(--texto);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:40px;font-size:.95rem}
+  .lista-pistas button.vista{border-color:var(--verde)}
+
+  /* Cartão do desafio */
+  .desafio{background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:16px 18px;margin-top:12px}
+  .desafio label{font-weight:700;display:block;margin-bottom:8px}
+  .linha-resp{display:flex;gap:8px;flex-wrap:wrap}
+  .linha-resp input{flex:1 1 220px;min-height:48px;border-radius:10px;border:2px solid var(--linha);background:#0e1626;color:var(--texto);padding:8px 12px}
+  .linha-resp input:focus{border-color:var(--ambar)}
+  .msg{margin-top:10px;padding:10px 12px;border-radius:10px}
+  .msg.erro{background:rgba(255,123,114,.12);border:1px solid var(--verm)}
+  .msg.ok{background:rgba(76,195,138,.12);border:1px solid var(--verde)}
+  .msg.ajuda{background:rgba(124,182,255,.12);border:1px solid var(--azul)}
+  .opcoes{display:grid;gap:8px;margin-top:8px}
+  .opcoes button{text-align:left;background:var(--painel2);color:var(--texto);border:2px solid var(--linha);border-radius:10px;padding:12px 14px;cursor:pointer;min-height:52px}
+  .opcoes button:hover{border-color:var(--ambar)}
+
+  /* Painel de pista (não tapa toda a imagem) */
+  #painel{position:fixed;z-index:50;right:16px;top:90px;width:min(460px,94vw);max-height:calc(100vh - 110px);overflow:auto;
+          background:var(--painel);border:2px solid var(--ambar);border-radius:14px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+  #painel h3{color:var(--ambar)}
+  @media (max-width:760px){
+    #painel{left:3vw;right:3vw;width:auto;top:auto;bottom:10px;max-height:62vh}
+    html,body{font-size:16px}
+    nav{flex-wrap:nowrap;overflow-x:auto}
+    nav button{flex:0 0 auto}
+    .zona .marca{width:22px;height:22px;font-size:12px}
+  }
+  .documento{background:#f4efe2;color:#1d1d1d;border-radius:8px;padding:12px 14px;margin:8px 0;font-family:Georgia,"Times New Roman",serif}
+  .postit{background:#ffe57a;color:#222;border-radius:4px;padding:12px 14px;margin:8px 0;font-weight:600;transform:rotate(-1deg)}
+  .ecran{background:#06121f;color:#9ef0c4;border:1px solid #2a5a45;border-radius:8px;padding:12px 14px;margin:8px 0;font-family:ui-monospace,Consolas,monospace}
+  table{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}
+  th,td{border:1px solid #9aa6bb;padding:6px 8px;text-align:left}
+  .documento th{background:#e2d9c3}
+  .ecran th,.ecran td{border-color:#2a5a45}
+  .falta{color:#c0392b;font-weight:700}
+  .resumo li{margin-bottom:6px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ ECRÃ INICIAL ============ -->
+<section id="inicio" class="ecra">
+  <div class="cartao">
+    <h1>Alerta em Vale do Ferro</h1>
+    <p><span class="etiqueta">⏱ cerca de 20 minutos</span><span class="etiqueta">👥 equipas de 3–4</span><span class="etiqueta">🔐 8 desafios</span></p>
+    <p>Vale do Ferro é uma cidade fictícia junto a uma fábrica de cimento. O centro de saúde registou um aumento de crises de asma em crianças, e os moradores culpam a fábrica. A Presidente da Câmara tem de anunciar uma decisão daqui a <strong>20 minutos</strong>: fechar a fábrica, não fazer nada ou tomar outra medida.</p>
+    <p>Vocês são a equipa de epidemiologia chamada de urgência. Têm dados dos Censos (população), dos registos hospitalares (saúde) e da estação de qualidade do ar (ambiente). Cada fonte foi recolhida com períodos, unidades e critérios diferentes, e há erros pelo caminho.</p>
+    <p><strong>Objetivo:</strong> resolver os 8 desafios, abrir o Cofre da Decisão e entregar à Presidente uma recomendação baseada em evidência.</p>
+    <h3>Como jogar</h3>
+    <ul>
+      <li>Cliquem nos objetos de cada sala (com o rato, o dedo ou a tecla Tab + Enter) para abrir as pistas.</li>
+      <li>Escrevam a resposta e carreguem em “Verificar”. Maiúsculas, espaços e acentos são indiferentes.</li>
+      <li>Se errarem, podem tentar de novo sem penalização.</li>
+      <li>O botão <strong>Ajuda</strong> dá uma pista extra. Só podem usá-lo <strong>2 vezes</strong> em todo o jogo.</li>
+      <li>Podem usar calculadora. Podem voltar às salas já resolvidas em qualquer momento.</li>
+      <li>O cronómetro marca 20 minutos, mas o jogo não bloqueia quando o tempo acaba.</li>
+    </ul>
+    <p style="color:var(--suave);font-size:.9rem">Todos os dados e pessoas são fictícios. Os problemas, esses, são os que surgem quando se cruzam fontes reais.</p>
+    <button class="btn" id="btnComecar">Começar</button>
+  </div>
+</section>
+
+<!-- ============ JOGO ============ -->
+<div id="jogo" class="oculto">
+  <header>
+    <span class="titulo">Alerta em Vale do Ferro</span>
+    <span id="progresso" aria-live="polite">Desafio 1 de 8</span>
+    <div class="info">
+      <span id="relogio" aria-label="Tempo restante">20:00</span>
+      <button class="btn sec" id="btnAjuda">Ajuda (2)</button>
+    </div>
+  </header>
+  <nav id="navSalas" aria-label="Salas"></nav>
+  <main>
+    <div class="cabecalho-sala">
+      <h2 id="salaTitulo"></h2>
+      <p id="salaIntro"></p>
+    </div>
+    <div class="cena" id="cena">
+      <img id="cenaImg" alt="">
+    </div>
+    <p class="legenda-zonas">Os círculos numerados marcam objetos com pistas. Também podem abrir as pistas pelos botões abaixo.</p>
+    <div class="lista-pistas" id="listaPistas"></div>
+    <section class="desafio" id="desafio" aria-live="polite"></section>
+  </main>
+</div>
+
+<!-- Painel de pista -->
+<div id="painel" class="oculto" role="dialog" aria-modal="false" aria-labelledby="painelTitulo">
+  <h3 id="painelTitulo"></h3>
+  <div id="painelConteudo"></div>
+  <button class="btn" id="btnVoltar">Voltar à sala</button>
+</div>
+
+<!-- ============ ECRÃ FINAL ============ -->
+<section id="final" class="ecra oculto">
+  <div class="cartao">
+    <h1>Cofre aberto!</h1>
+    <p><strong>A Presidente anunciou um alerta de saúde pública, reforçou a monitorização do ar e avançou para um estudo caso-controlo.</strong> Os dados justificam agir e investigar, mas ainda não provam que a fábrica causou os casos de asma.</p>
+    <p style="color:var(--ambar);font-weight:700">Uma só decisão, muitos dados: bem analisados.</p>
+    <p id="estatisticas"></p>
+    <h3>O que aprenderam em cada desafio</h3>
+    <ol class="resumo" id="resumo"></ol>
+    <button class="btn sec" id="btnRever">Rever as salas</button>
+  </div>
+</section>
+
+<script>
+/* =====================================================================
+   CONFIGURAÇÃO DAS SALAS — edite aqui textos, pistas e respostas.
+   - img: ficheiro na pasta "imagens/" (para trocar uma imagem, substitua
+     o ficheiro mantendo o nome, ou mude aqui o nome).
+   - zonas: x, y, l (largura), a (altura) em % da imagem.
+   - resposta: função que recebe a resposta já normalizada (sem acentos,
+     minúsculas, sem espaços) e devolve true se estiver certa.
+   ===================================================================== */
+const SALAS = [
+{
+  titulo:"Desafio 1 — Sala da Estação",
+  intro:"A estação de qualidade do ar mudou de equipamento. Antes de cruzar fontes, é preciso pôr tudo na mesma unidade.",
+  img:"01_sala_estacao.png",
+  alt:"Sala da estação de monitorização com um sensor antigo enferrujado, um sensor novo, um monitor com um gráfico, um quadro de cortiça com um post-it e um cartaz sobre qualidade do ar.",
+  zonas:[
+    {x:12,y:37,l:16,a:39, nome:"Sensor antigo", html:`<div class="documento"><strong>Estação antiga</strong><br>Regista a média diária de PM2,5 em <strong>mg/m³</strong>.</div>`},
+    {x:29,y:44,l:11,a:31, nome:"Sensor novo", html:`<div class="documento"><strong>Estação nova</strong><br>Regista PM2,5 em <strong>µg/m³</strong>, a mesma unidade dos valores-guia da OMS.</div>`},
+    {x:42,y:48,l:20,a:23, nome:"Monitor", html:`<div class="ecran">ESTAÇÃO ANTIGA — PM2,5<br>Dia do pico: <strong>0,035 mg/m³</strong></div>`},
+    {x:56,y:27,l:10,a:17, nome:"Post-it amarelo", html:`<div class="postit">1 mg = 1000 µg</div>`},
+    {x:69,y:8,l:20,a:46, nome:"Cartaz da OMS", html:`<div class="documento"><strong>OMS (2021)</strong><br>Valor-guia diário de PM2,5: <strong>15 µg/m³</strong>.</div>`}
+  ],
+  pergunta:"Qual é o valor do pico em µg/m³?",
+  resposta:r=>num(r)===35,
+  erros:[
+    [r=>num(r)===0.035,"Esse valor ainda está em mg/m³. Falta converter a unidade."],
+    [r=>num(r)===0.000035||num(r)===3.5e-5,"Dividiram em vez de multiplicar. Passar de mg para µg dá um número maior."],
+    [r=>num(r)===15,"15 µg/m³ é o valor-guia da OMS, não o pico medido."]
+  ],
+  erroGenerico:"Ainda não. Vejam o valor no monitor e a equivalência no post-it.",
+  ajudas:["As duas estações usam unidades diferentes. Qual é a relação entre mg e µg?","1 mg corresponde a 1000 µg. Multipliquem o valor do pico por esse fator."],
+  explicacao:"0,035 × 1000 = <strong>35 µg/m³</strong>, mais do dobro do valor-guia diário da OMS (15 µg/m³). Antes de cruzar fontes, é preciso harmonizar as unidades.",
+  conceito:"Compatibilidade: harmonizar unidades antes de comparar ou cruzar fontes."
+},
+{
+  titulo:"Desafio 2 — Sala do Hospital",
+  intro:"Duas freguesias, dois períodos de registo, populações diferentes. Os números absolutos enganam.",
+  img:"02_sala_hospital.png",
+  alt:"Secretária de arquivo hospitalar com uma pasta vermelha e uma pasta azul com mapas de freguesias, um calendário, um dossier verde com o símbolo de população e uma calculadora.",
+  zonas:[
+    {x:14,y:56,l:30,a:37, nome:"Pasta vermelha — Freguesia A", html:`<div class="documento"><strong>Freguesia A</strong><br>Casos de asma infantil: <strong>48</strong><br>Período: <strong>2023–2024 (2 anos)</strong></div>`},
+    {x:42,y:54,l:31,a:37, nome:"Pasta azul — Freguesia B", html:`<div class="documento"><strong>Freguesia B</strong> (junto à fábrica)<br>Casos de asma infantil: <strong>30</strong><br>Período: <strong>só 2024 (1 ano)</strong></div>`},
+    {x:66,y:41,l:32,a:31, nome:"Dossier dos Censos", html:`<div class="documento"><strong>Censos — população</strong><table><tr><th>Freguesia</th><th>Habitantes</th></tr><tr><td>A</td><td>12 000</td></tr><tr><td>B</td><td>5 000</td></tr></table></div>`},
+    {x:38,y:28,l:26,a:25, nome:"Calendário", html:`<div class="postit">Atenção: os dois registos não cobrem o mesmo número de anos.</div>`},
+    {x:77,y:70,l:17,a:23, nome:"Calculadora", html:`<div class="ecran">taxa = casos ÷ pessoas-ano × 10 000<br>pessoas-ano = população × anos</div>`}
+  ],
+  pergunta:"Qual é a taxa mais alta, por 10 000 pessoas-ano?",
+  resposta:r=>num(r)===60,
+  erros:[
+    [r=>num(r)===20,"Essa é a taxa de uma das freguesias, mas não é a mais alta."],
+    [r=>num(r)===48||num(r)===30,"Isso é um número absoluto de casos. É preciso uma taxa."],
+    [r=>num(r)===40,"Contaram 2 anos na freguesia A? Confirmem também quantos anos tem a freguesia B."],
+    [r=>num(r)===6||num(r)===0.006,"Atenção à escala: a taxa é por 10 000 pessoas-ano."]
+  ],
+  erroGenerico:"Ainda não. Calculem a taxa das duas freguesias e comparem.",
+  ajudas:["Não comparem casos absolutos: cada freguesia tem uma população e um período diferentes.","Pessoas-ano = população × número de anos. Depois: casos ÷ pessoas-ano × 10 000."],
+  explicacao:"A: 48 ÷ (12 000 × 2) × 10 000 = 20. B: 30 ÷ (5 000 × 1) × 10 000 = <strong>60</strong> por 10 000 pessoas-ano. A freguesia B tem o triplo da taxa, apesar de ter menos casos.",
+  conceito:"Períodos e denominadores: comparar taxas por pessoas-ano, não números absolutos."
+},
+{
+  titulo:"Desafio 3 — Sala do Arquivo",
+  intro:"O histórico mensal da estação tem buracos. Antes de os ignorar, é preciso perceber porque faltam.",
+  img:"03_sala_arquivo.png",
+  alt:"Arquivo com estantes de dossiers, um calendário de parede com dois meses arrancados, um manual técnico aberto, uma nota com sinal de aviso e um monitor com um gráfico interrompido.",
+  zonas:[
+    {x:42,y:9,l:27,a:46, nome:"Calendário com folhas arrancadas", html:`<div class="documento"><strong>Histórico mensal de PM2,5</strong><table><tr><th>Mês</th><th>Estado</th></tr><tr><td>fevereiro a novembro</td><td>registado</td></tr><tr><td>dezembro</td><td class="falta">sem registo</td></tr><tr><td>janeiro</td><td class="falta">sem registo</td></tr></table></div>`},
+    {x:13,y:66,l:39,a:30, nome:"Manual do sensor", html:`<div class="documento"><strong>Manual do sensor</strong><br>“O sensor deixa de registar acima de <strong>100 µg/m³</strong> (saturação).”</div>`},
+    {x:50,y:64,l:20,a:26, nome:"Nota do técnico", html:`<div class="postit">“As falhas coincidiram com dias de nevoeiro e inversão térmica.”</div>`},
+    {x:69,y:40,l:29,a:38, nome:"Monitor com gráfico", html:`<div class="ecran">Série de PM2,5 com dois intervalos sem dados.<br>Os valores sobem antes de cada falha.</div>`}
+  ],
+  pergunta:"Os dados em falta são MCAR, MAR ou MNAR?",
+  resposta:r=>r==="mnar",
+  erros:[
+    [r=>r==="mcar","Se fosse MCAR, as falhas não teriam relação com nada. Aqui coincidem com dias específicos."],
+    [r=>r==="mar","O nevoeiro é uma variável observada, mas leiam o manual: o que faz o sensor deixar de registar?"]
+  ],
+  erroGenerico:"Respondam com uma das três siglas: MCAR, MAR ou MNAR.",
+  ajudas:["Perguntem-se: a probabilidade de faltar uma medição depende de quê?","O sensor para quando o próprio valor fica muito alto. A falta depende do valor que não foi registado."],
+  explicacao:"<strong>MNAR</strong>: a probabilidade de faltar uma medição depende do próprio valor que não foi registado (o sensor satura acima de 100 µg/m³). O nevoeiro sozinho apontaria para MAR, mas é a saturação que decide. Ignorar estes meses subestima a exposição.",
+  conceito:"Dados em falta: quando a falta depende do valor em falta (MNAR), ignorá-la enviesa os resultados."
+},
+{
+  titulo:"Desafio 4 — Gabinete das Escolas",
+  intro:"O registo hospitalar não apanha todas as crianças. Quantas é que capta, face ao inquérito escolar?",
+  img:"04_gabinete_escolas.png",
+  alt:"Gabinete de saúde escolar com uma pilha de questionários, uma caixa selada, uma lupa, um dossier com o símbolo de hospital e um quadro de afixação.",
+  zonas:[
+    {x:7,y:60,l:30,a:32, nome:"Questionários do inquérito escolar", html:`<div class="documento"><strong>Inquérito escolar</strong><br>Crianças com crises de asma identificadas: <strong>80</strong></div>`},
+    {x:65,y:59,l:31,a:38, nome:"Dossier do hospital", html:`<div class="documento"><strong>Registo hospitalar público</strong><br>Casos de crises de asma em crianças: <strong>60</strong></div>`},
+    {x:70,y:12,l:24,a:31, nome:"Quadro de afixação", html:`<div class="documento"><strong>Nota metodológica</strong><br>As duas fontes referem-se ao <strong>mesmo período</strong>, à <strong>mesma população</strong> e à <strong>mesma definição de caso</strong>.</div>`},
+    {x:37,y:51,l:23,a:28, nome:"Caixa selada", html:`<div class="postit">Bilhete: “Muitas famílias da freguesia B vão ao hospital privado do concelho vizinho.”</div>`},
+    {x:49,y:83,l:16,a:15, nome:"Lupa", html:`<div class="documento">O inquérito escolar também tem limitações: depende do que as famílias reportam e pode falhar casos. Não é necessariamente uma referência completa.</div>`}
+  ],
+  pergunta:"Que percentagem dos casos identificados no inquérito escolar foi captada pelo registo hospitalar (captura aparente)?",
+  resposta:r=>num(r)===75,
+  erros:[
+    [r=>num(r)===133||num(r)===133.3||num(r)===133.33,"Inverteram a divisão. Qual das fontes está a servir de referência?"],
+    [r=>num(r)===25,"Isso é a proporção de casos que o hospital não captou. A pergunta pede a que captou."],
+    [r=>num(r)===0.75,"Quase! A pergunta pede o valor em percentagem."]
+  ],
+  erroGenerico:"Ainda não. Comparem os casos do hospital com as crianças do inquérito.",
+  ajudas:["Usem o inquérito escolar como referência (denominador).","Captura aparente = casos no registo hospitalar ÷ crianças no inquérito × 100."],
+  explicacao:"60 ÷ 80 × 100 = <strong>75%</strong> (captura aparente). O inquérito não é necessariamente uma referência completa. A captura pode ser diferente entre freguesias (por exemplo, a freguesia B usa mais o hospital privado), o que enviesa as comparações.",
+  conceito:"Cobertura: nenhuma fonte capta todos os casos, e a subnotificação diferencial enviesa as comparações."
+},
+{
+  titulo:"Desafio 5 — Sala dos Ficheiros",
+  intro:"Duas fontes, cinco registos, nenhum identificador único. Quantas pessoas existem de facto?",
+  img:"05_sala_ligacao_registos.png",
+  alt:"Secretária com duas caixas de fichas de registo, um monitor com uma lista de registos ligados, fichas emparelhadas sobre a mesa e uma lupa.",
+  zonas:[
+    {x:38,y:21,l:28,a:36, nome:"Monitor com os registos", html:`<div class="ecran"><table><tr><th>#</th><th>Nome</th><th>Data de nascimento</th></tr>
+      <tr><td>1</td><td>Maria João Sá</td><td>03/04/2015</td></tr>
+      <tr><td>2</td><td>MARIA JOAO SA</td><td>2015-04-03</td></tr>
+      <tr><td>3</td><td>Maria J. Sá</td><td>04/03/2015*</td></tr>
+      <tr><td>4</td><td>Mário Sá</td><td>03/04/2015</td></tr>
+      <tr><td>5</td><td>Ana Pires</td><td>12/09/2016</td></tr></table>* esta data usa o formato mês/dia</div>`},
+    {x:9,y:42,l:28,a:31, nome:"Caixa de fichas — fonte 1", html:`<div class="documento"><strong>Fonte 1 (hospital)</strong><br>Datas no formato dia/mês/ano. Nomes com acentos.</div>`},
+    {x:66,y:42,l:27,a:31, nome:"Caixa de fichas — fonte 2", html:`<div class="documento"><strong>Fonte 2 (escolas)</strong><br>Sistema antigo: alguns nomes em maiúsculas sem acentos, datas em formatos diferentes.</div>`},
+    {x:68,y:70,l:22,a:26, nome:"Lupa", html:`<div class="postit">Nota: todos moram na mesma rua.</div>`},
+    {x:35,y:64,l:33,a:30, nome:"Fichas emparelhadas", html:`<div class="documento">Acentos, maiúsculas, abreviaturas e formatos de data podem esconder a mesma pessoa. Mas o mesmo apelido e a mesma data não chegam para dizer que dois registos são da mesma pessoa.</div>`}
+  ],
+  pergunta:"Quantas pessoas diferentes existem?",
+  resposta:r=>num(r)===3,
+  erros:[
+    [r=>num(r)===2,"Juntaram demasiado. Mesmo apelido e mesma data não chegam: olhem bem para o nome próprio do registo 4."],
+    [r=>num(r)===5,"Há registos que são a mesma pessoa escrita de formas diferentes."],
+    [r=>num(r)===4,"Quase. Vejam com atenção a nota sobre o formato da data do registo 3."]
+  ],
+  erroGenerico:"Ainda não. Comparem nome e data registo a registo.",
+  ajudas:["Normalizem: tirem acentos e maiúsculas, e ponham todas as datas no mesmo formato.","04/03/2015 em formato mês/dia é 3 de abril de 2015. E “Mário” não é “Maria”."],
+  explicacao:"Os três registos de Maria correspondem à mesma pessoa. Mário tem o mesmo apelido e a mesma data, mas é outra pessoa: ligá-lo seria um falso positivo. Com Ana, são <strong>3</strong> pessoas. Sem identificador único, a ligação é probabilística.",
+  conceito:"Ligação de registos: sem identificador único, há risco de falsos positivos e falsos negativos."
+},
+{
+  titulo:"Desafio 6 — Sala dos Mapas",
+  intro:"Pôr cada caso no mapa parece simples. Não é.",
+  img:"06_sala_mapas.png",
+  alt:"Sala com um grande mapa de freguesias coloridas, com marcadores da fábrica, da estação, do centro de saúde e da escola; um mapa antigo transparente, um envelope e uma folha transparente com limites.",
+  zonas:[
+    {x:70,y:5,l:28,a:41, nome:"Mapa antigo", html:`<div class="documento"><strong>Mapa antigo</strong><br>Os registos anteriores a 2013 usam a freguesia <strong>“Ferro de Cima”</strong>, que deixou de existir após a reorganização administrativa das freguesias.</div>`},
+    {x:9,y:77,l:20,a:19, nome:"Envelope", html:`<div class="documento">Morada de um caso: <strong>“Apartado 12”</strong>.<br>Foi geocodificada na estação dos correios, mesmo ao lado da fábrica.</div>`},
+    {x:28,y:72,l:45,a:26, nome:"Folha transparente", html:`<div class="documento">Os restantes casos foram colocados no <strong>centroide da freguesia</strong> (o ponto central da área), e não na morada real.</div>`},
+    {x:14,y:8,l:55,a:62, nome:"Mapa das freguesias", html:`<div class="documento"><strong>Declaração do vereador</strong><br>“A média de PM2,5 na freguesia B é alta, logo cada criança doente esteve exposta a esse valor.”</div>`}
+  ],
+  pergunta:"Que falácia comete o vereador? (uma palavra)",
+  resposta:r=>r.includes("ecologic"),
+  erros:[
+    [r=>r.includes("atomist")||r.includes("individual"),"É o contrário: a conclusão vai do grupo (área) para o indivíduo."],
+    [r=>r.includes("causal")||r.includes("posthoc"),"Pensem no nível dos dados: individual ou agregado por área?"]
+  ],
+  erroGenerico:"Ainda não. A média é da freguesia; a conclusão é sobre cada criança.",
+  ajudas:["A média de PM2,5 refere-se à área inteira. A conclusão refere-se a cada pessoa.","O nome da falácia vem da palavra usada para estudos com dados agregados por área."],
+  explicacao:"Falácia <strong>ecológica</strong>: tirou-se uma conclusão sobre indivíduos a partir de dados agregados por área. As mudanças de limites, as moradas imprecisas e os centroides também criam erros de localização e de exposição.",
+  conceito:"Georreferenciação: mudanças de limites, moradas imprecisas e centroides criam erros; dados de área não falam por indivíduos."
+},
+{
+  titulo:"Desafio 7 — Comissão de Ética",
+  intro:"A Câmara quer publicar uma tabela de casos. A Comissão de Ética tem de a aprovar.",
+  img:"07_comissao_etica.png",
+  alt:"Sala de reuniões com um ecrã de projeção a mostrar uma tabela com algumas células tapadas, um biombo com símbolo de proteção, um envelope selado, um cartão de acesso e um armário trancado.",
+  zonas:[
+    {x:41,y:9,l:35,a:44, nome:"Ecrã de projeção", html:`<div class="documento"><strong>Tabela que a Câmara quer publicar</strong><br>Casos registados por freguesia e grupo etário<table><tr><th>Freguesia</th><th>0–4 anos</th><th>5–9 anos</th><th>10–14 anos</th></tr><tr><td>A (2023–2024)</td><td>20</td><td>18</td><td>10</td></tr><tr><td>B (2024)</td><td>3</td><td>25</td><td>2</td></tr></table></div>`},
+    {x:20,y:77,l:22,a:16, nome:"Envelope selado", html:`<div class="documento"><strong>Regra da Comissão</strong><br>“Células com <strong>menos de 5 casos</strong> não são publicadas.”<br><br>Lembrete: os dados de saúde são uma categoria especial no RGPD (art. 9.º).</div>`},
+    {x:10,y:24,l:20,a:46, nome:"Biombo", html:`<div class="documento"><strong>Pseudonimização</strong><br>Antes de ligar as fontes, nomes e datas são substituídos por códigos. Só quem precisa consegue reverter.</div>`},
+    {x:49,y:76,l:14,a:16, nome:"Cartão de acesso", html:`<div class="documento"><strong>Acesso restrito</strong><br>Só a equipa autorizada acede aos dados individuais, e com registo de acessos.</div>`},
+    {x:81,y:12,l:18,a:58, nome:"Armário trancado", html:`<div class="documento"><strong>Minimização dos dados</strong><br>Recolher e guardar apenas as variáveis necessárias ao estudo. Parecer da comissão de ética antes de começar.</div>`}
+  ],
+  pergunta:"Quantas células devem ser suprimidas?",
+  resposta:r=>num(r)===2,
+  erros:[
+    [r=>num(r)===1,"Há mais do que uma célula abaixo do limite."],
+    [r=>num(r)===6||num(r)===3,"A regra aplica-se a cada célula, não à freguesia inteira."],
+    [r=>num(r)===0,"Leiam a regra do envelope selado e procurem contagens pequenas."]
+  ],
+  erroGenerico:"Ainda não. Contem as células com menos de 5 casos.",
+  ajudas:["A regra aplica-se célula a célula: freguesia × grupo etário.","Procurem valores estritamente inferiores a 5."],
+  explicacao:"As células com <strong>3</strong> e <strong>2</strong> casos devem ser ocultadas (<strong>2 células</strong>): contagens pequenas em freguesias pequenas podem permitir identificar crianças.<br><br><em>Para discutir:</em> se forem publicados os totais por linha ou coluna, uma célula ocultada pode ser recalculada (por exemplo, total dos 0–4 anos − 20). Nesse caso é preciso <strong>supressão secundária</strong>.",
+  conceito:"Privacidade: suprimir células pequenas, pseudonimizar antes da ligação, minimizar dados e restringir o acesso."
+},
+{
+  titulo:"Desafio 8 — Cofre da Decisão",
+  intro:"Dois cadeados. Primeiro o código, depois a recomendação para a Presidente.",
+  img:"08_cofre_decisao.png",
+  alt:"Cofre circular com um mostrador, um alarme vermelho, um monitor de qualidade do ar, três tabuleiros com fotografias (fábrica fechada, cidade, alerta de saúde) e uma prancheta.",
+  zonas:[
+    {x:32,y:4,l:36,a:46, nome:"Mostrador do cofre", html:`<div class="documento"><strong>Cadeado 1</strong><br>“Usa o primeiro algarismo das respostas dos desafios 1, 2, 4 e 5, pela ordem.”</div>`},
+    {x:79,y:39,l:19,a:36, nome:"Prancheta", html:`<div class="documento"><strong>Resumo da evidência</strong><ul><li>Taxa na freguesia B três vezes maior.</li><li>Pico de PM2,5 acima do valor-guia.</li><li>Captura incompleta do registo hospitalar.</li><li>Exposição provavelmente subestimada (MNAR).</li><li>Dados agregados por área (risco de falácia ecológica).</li></ul></div>`},
+    {x:10,y:53,l:22,a:25, nome:"Tabuleiro vermelho — opção A", html:`<div class="documento"><strong>A)</strong> Fechar imediatamente a fábrica, porque a causa está provada.</div>`},
+    {x:34,y:53,l:22,a:25, nome:"Tabuleiro cinzento — opção B", html:`<div class="documento"><strong>B)</strong> Não fazer nada, porque os dados têm limitações.</div>`},
+    {x:58,y:53,l:21,a:25, nome:"Tabuleiro verde — opção C", html:`<div class="documento"><strong>C)</strong> Emitir um alerta de saúde pública, reforçar a monitorização do ar e avançar para um estudo analítico com dados individuais, por exemplo, um estudo caso-controlo.</div>`}
+  ],
+  pergunta:"Cadeado 1: introduzam o código numérico de 4 algarismos.",
+  resposta:r=>r==="3673",
+  erros:[
+    [r=>/^\d+$/.test(r)&&r.length!==4,"O código tem 4 algarismos."],
+    [r=>r==="3633"||r==="3613","Revejam o desafio 4: qual foi a resposta certa?"]
+  ],
+  erroGenerico:"O cofre não abriu. Confirmem as respostas dos desafios 1, 2, 4 e 5 e a ordem.",
+  ajudas:["Revejam as salas 1, 2, 4 e 5 na barra de salas: as respostas estão lá.","Tirem só o primeiro algarismo de cada resposta e juntem-nos pela ordem 1 → 2 → 4 → 5."],
+  explicacao:"Código <strong>3673</strong> (35, 60, 75, 3). O primeiro cadeado abriu.",
+  conceito:"Associação não é causalidade: um sinal justifica agir com precaução e investigar com dados individuais."
+}];
+
+const DECISAO = {
+  certa:"C",
+  ajudas:["Revejam a prancheta: há um sinal, mas também há limitações nos dados.","Procurem a opção que age com precaução sem afirmar que a causa está provada."],
+  feedback:{
+    A:"O cofre não abre. Os dados mostram uma associação, mas não provam a causa: o desenho é ecológico, a captura é incompleta e há dados em falta.",
+    B:"O cofre não abre. Os dados têm limitações, mas há um sinal (taxa três vezes maior, pico acima do valor-guia) que justifica agir com precaução."
+  },
+  explicacao:"Há um sinal que justifica precaução e investigação, mas os dados têm captura incompleta, dados em falta e limitações ecológicas. Uma associação não prova causalidade."
+};
+
+/* ===================== LÓGICA DO JOGO ===================== */
+const MAX_AJUDAS = 2, TEMPO = 20*60;
+let atual = 0;            // desafio por resolver (0..7); 8 = terminado
+let vista = 0;            // sala que está no ecrã
+let passo8 = 1;           // passo do cofre (1 código, 2 decisão)
+let ajudasUsadas = 0;
+const nivelAjuda = SALAS.map(()=>0);
+const vistas = SALAS.map(()=>new Set());
+const resolvidas = SALAS.map(()=>false);
+let inicio = null, temporizador = null, ultimoFoco = null;
+
+const $ = id => document.getElementById(id);
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g,"");
+function num(r){ const m = r.replace(",",".").match(/^-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : NaN; }
+
+$("btnComecar").onclick = () => {
+  $("inicio").classList.add("oculto"); $("jogo").classList.remove("oculto");
+  inicio = Date.now(); temporizador = setInterval(atualizarRelogio, 1000); atualizarRelogio();
+  mostrarSala(0);
+};
+
+function atualizarRelogio(){
+  const passou = Math.floor((Date.now()-inicio)/1000), resta = TEMPO - passou, r = $("relogio");
+  const fmt = s => String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+  if(resta >= 0){ r.textContent = fmt(resta); r.classList.remove("fim"); }
+  else { r.textContent = "Tempo esgotado +" + fmt(-resta) + " (podem continuar)"; r.classList.add("fim"); }
+}
+
+function desenharNav(){
+  const nav = $("navSalas"); nav.innerHTML = "";
+  SALAS.forEach((s,i)=>{
+    const b = document.createElement("button");
+    b.textContent = (i+1) + ". " + s.titulo.split("— ")[1];
+    b.disabled = i > atual;
+    if(resolvidas[i]) b.classList.add("feito");
+    b.setAttribute("aria-current", i===vista ? "true" : "false");
+    b.onclick = () => mostrarSala(i);
+    nav.appendChild(b);
+  });
+  $("progresso").textContent = atual < 8 ? `Desafio ${atual+1} de 8` : "8 de 8 desafios resolvidos";
+  $("btnAjuda").textContent = `Ajuda (${MAX_AJUDAS-ajudasUsadas})`;
+  $("btnAjuda").disabled = ajudasUsadas >= MAX_AJUDAS || resolvidas[vista];
+}
+
+function mostrarSala(i){
+  fecharPainel(); vista = i; const s = SALAS[i];
+  $("salaTitulo").textContent = s.titulo; $("salaIntro").textContent = s.intro;
+  const img = $("cenaImg"); img.src = "imagens/" + s.img; img.alt = s.alt;
+  const cena = $("cena"); cena.querySelectorAll(".zona").forEach(z=>z.remove());
+  const lista = $("listaPistas"); lista.innerHTML = "";
+  let n = 0;
+  s.zonas.forEach((z,k)=>{
+    n++;
+    const b = document.createElement("button");
+    b.className = "zona" + (vistas[i].has(k) ? " vista" : "");
+    b.style.cssText = `left:${z.x}%;top:${z.y}%;width:${z.l}%;height:${z.a}%`;
+    b.setAttribute("aria-label", "Pista " + n + ": " + z.nome);
+    b.innerHTML = `<span class="marca" aria-hidden="true">${n}</span>`;
+    b.dataset.k = k; b.onclick = () => abrirPista(i,k,b);
+    cena.appendChild(b);
+    const t = document.createElement("button");
+    t.textContent = n + ". " + z.nome; if(vistas[i].has(k)) t.classList.add("vista");
+    t.dataset.k = k; t.onclick = () => abrirPista(i,k,t);
+    lista.appendChild(t);
+  });
+  desenharDesafio(); desenharNav();
+  window.scrollTo({top:0});
+}
+
+function abrirPista(i,k,origem){
+  const z = SALAS[i].zonas[k]; vistas[i].add(k); ultimoFoco = origem;
+  $("painelTitulo").textContent = z.nome; $("painelConteudo").innerHTML = z.html;
+  $("painel").classList.remove("oculto"); $("btnVoltar").focus();
+  document.querySelectorAll(`[data-k="${k}"]`).forEach(e=>e.classList.add("vista"));
+}
+function fecharPainel(){ $("painel").classList.add("oculto"); if(ultimoFoco){ ultimoFoco.focus({preventScroll:true}); ultimoFoco=null; } }
+$("btnVoltar").onclick = fecharPainel;
+document.addEventListener("keydown", e => { if(e.key==="Escape") fecharPainel(); });
+
+function desenharDesafio(){
+  const s = SALAS[vista], d = $("desafio");
+  let html = "";
+  if(resolvidas[vista]){
+    html = `<div class="msg ok"><strong>Resolvido.</strong> ${s.explicacao}</div>`;
+    if(vista===7) html += `<div class="msg ok"><strong>Decisão:</strong> opção C. ${DECISAO.explicacao}</div>`;
+    else if(vista===atual-1 && atual<8) html += `<p><button class="btn" id="btnSeguinte">Ir para o desafio ${atual+1}</button></p>`;
+    d.innerHTML = html;
+    const bs = $("btnSeguinte"); if(bs) bs.onclick = () => mostrarSala(atual);
+    return;
+  }
+  if(vista===7 && passo8===2){ desenharDecisao(); return; }
+  html = `<label for="resposta">${s.pergunta}</label>
+    <div class="linha-resp"><input id="resposta" autocomplete="off" inputmode="${vista===2||vista===5?"text":"decimal"}"><button class="btn" id="btnVerificar">Verificar</button></div>
+    <div id="feedback"></div>${ajudasHTML(vista)}`;
+  d.innerHTML = html;
+  $("btnVerificar").onclick = verificar;
+  $("resposta").addEventListener("keydown", e => { if(e.key==="Enter") verificar(); });
+}
+
+function ajudasHTML(i){
+  let h = "";
+  for(let n=0;n<nivelAjuda[i];n++) h += `<div class="msg ajuda"><strong>Ajuda ${n+1}:</strong> ${SALAS[i].ajudas[n]}</div>`;
+  return h;
+}
+
+function verificar(){
+  const s = SALAS[vista], bruto = $("resposta").value, r = norm(bruto), fb = $("feedback");
+  if(!r){ fb.innerHTML = `<div class="msg erro">Escrevam uma resposta antes de verificar.</div>`; return; }
+  if(s.resposta(r)){
+    if(vista===7){ passo8 = 2; desenharDecisao(true); desenharNav(); return; }
+    resolvidas[vista] = true; atual = vista + 1; desenharNav(); desenharDesafio();
+    $("desafio").querySelector("#btnSeguinte")?.focus();
+    return;
+  }
+  const especifico = s.erros.find(([t])=>t(r));
+  fb.innerHTML = `<div class="msg erro">${especifico ? especifico[1] : s.erroGenerico} Tentem de novo.</div>`;
+  $("resposta").select();
+}
+
+function desenharDecisao(acabouDeAbrir){
+  const d = $("desafio");
+  d.innerHTML = (acabouDeAbrir ? `<div class="msg ok">${SALAS[7].explicacao}</div>` : `<div class="msg ok">Cadeado 1 aberto (código 3673).</div>`) +
+    `<p><strong>Cadeado 2:</strong> que recomendação entregam à Presidente?</p>
+     <div class="opcoes" role="group" aria-label="Opções de decisão">
+       <button data-op="A"><strong>A)</strong> Fechar imediatamente a fábrica, porque a causa está provada.</button>
+       <button data-op="B"><strong>B)</strong> Não fazer nada, porque os dados têm limitações.</button>
+       <button data-op="C"><strong>C)</strong> Emitir um alerta de saúde pública, reforçar a monitorização do ar e avançar para um estudo analítico com dados individuais, por exemplo, um estudo caso-controlo.</button>
+     </div><div id="feedback"></div>${DECISAO.ajudas.slice(0,nivelDecisao).map((h,n)=>`<div class="msg ajuda"><strong>Ajuda:</strong> ${h}</div>`).join("")}`;
+  d.querySelectorAll("[data-op]").forEach(b => b.onclick = () => escolher(b.dataset.op));
+  if(acabouDeAbrir) d.querySelector("[data-op]").focus();
+}
+
+function escolher(op){
+  if(op===DECISAO.certa){ resolvidas[7] = true; atual = 8; terminar(); return; }
+  $("feedback").innerHTML = `<div class="msg erro">${DECISAO.feedback[op]} Tentem de novo.</div>`;
+}
+
+let nivelDecisao = 0;
+$("btnAjuda").onclick = () => {
+  if(ajudasUsadas >= MAX_AJUDAS || resolvidas[vista]) return;
+  if(vista===7 && passo8===2){
+    if(nivelDecisao >= 2) return;
+    ajudasUsadas++; nivelDecisao++; desenharDecisao(false);
+  } else {
+    if(nivelAjuda[vista] >= 2) return;
+    ajudasUsadas++; nivelAjuda[vista]++;
+    const valor = $("resposta")?.value || "";
+    desenharDesafio(); if($("resposta")) $("resposta").value = valor;
+  }
+  desenharNav();
+};
+
+function terminar(){
+  clearInterval(temporizador);
+  const seg = Math.floor((Date.now()-inicio)/1000);
+  $("estatisticas").textContent = `Tempo: ${Math.floor(seg/60)} min ${seg%60} s · Ajudas usadas: ${ajudasUsadas} de ${MAX_AJUDAS}`;
+  $("resumo").innerHTML = SALAS.map(s=>`<li><strong>${s.titulo.split("— ")[1]}:</strong> ${s.conceito}</li>`).join("");
+  $("jogo").classList.add("oculto"); $("final").classList.remove("oculto");
+  $("final").querySelector("h1").setAttribute("tabindex","-1"); $("final").querySelector("h1").focus();
+}
+$("btnRever").onclick = () => { $("final").classList.add("oculto"); $("jogo").classList.remove("oculto"); mostrarSala(0); };
+</script>
+</body>
+</html>
