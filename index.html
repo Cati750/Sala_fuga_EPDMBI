@@ -51,6 +51,7 @@
   .cena img{width:100%;height:100%;display:block}
   .zona{position:absolute;background:transparent;border:2px dashed rgba(245,185,66,.0);border-radius:10px;cursor:pointer;padding:0}
   .zona:hover,.zona:focus-visible{border-color:var(--ambar);background:rgba(245,185,66,.12)}
+  @media (hover:none){.zona{border-color:rgba(245,185,66,.35)}}
   .zona .marca{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;
                background:rgba(11,17,29,.85);border:2px solid var(--ambar);color:var(--ambar);
                font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
@@ -76,12 +77,36 @@
   .opcoes button{text-align:left;background:var(--painel2);color:var(--texto);border:2px solid var(--linha);border-radius:10px;padding:12px 14px;cursor:pointer;min-height:52px}
   .opcoes button:hover{border-color:var(--ambar)}
 
-  /* Painel de pista (não tapa toda a imagem) */
-  #painel{position:fixed;z-index:50;right:16px;top:90px;width:min(460px,94vw);max-height:calc(100vh - 110px);overflow:auto;
-          background:var(--painel);border:2px solid var(--ambar);border-radius:14px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
-  #painel h3{color:var(--ambar)}
+  /* Pop-up das pistas */
+  #fundoPainel{position:fixed;inset:0;z-index:49;background:radial-gradient(circle at center,rgba(10,15,28,.45),rgba(5,8,15,.85));
+               backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:fundoEntra .25s ease-out}
+  #painel{position:fixed;z-index:50;left:50%;top:50%;transform:translate(-50%,-50%);width:min(540px,94vw);max-height:90vh;overflow:auto;
+          background:linear-gradient(160deg,#22304d 0%,#162036 55%,#111a2c 100%);border:1px solid rgba(245,185,66,.55);border-radius:18px;
+          padding:0 24px 22px;box-shadow:0 0 0 4px rgba(245,185,66,.08),0 0 45px rgba(245,185,66,.18),0 30px 80px rgba(0,0,0,.75)}
+  #painel.entra{animation:painelEntra .35s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes painelEntra{from{opacity:0;transform:translate(-50%,-44%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+  @keyframes fundoEntra{from{opacity:0}to{opacity:1}}
+  #painel .topo{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;margin:0 -24px 14px;padding:18px 24px 14px;
+                background:linear-gradient(160deg,#22304d,#1b2741);border-bottom:1px solid rgba(245,185,66,.25)}
+  #painel .topo::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,transparent,var(--ambar),#ffe9a8,var(--ambar),transparent)}
+  #painel .icone{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;
+                 background:radial-gradient(circle at 35% 30%,#ffe9a8,var(--ambar) 60%,#a86f0c);box-shadow:0 0 18px rgba(245,185,66,.45)}
+  #painel .etiqueta-topo{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--suave)}
+  #painel h3{color:var(--ambar);margin:0;font-size:1.3rem;letter-spacing:.01em}
+  #btnFechar{margin-left:auto;flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--linha);background:rgba(255,255,255,.04);
+             color:var(--suave);font-size:20px;line-height:1;cursor:pointer;transition:all .2s}
+  #btnFechar:hover{color:var(--texto);border-color:var(--ambar);transform:rotate(90deg)}
+  #painel .documento,#painel .ecran{box-shadow:0 8px 22px rgba(0,0,0,.35)}
+  #painel .postit{box-shadow:4px 8px 18px rgba(0,0,0,.4)}
+  #painelConteudo{animation:fundoEntra .4s ease-out .1s both}
+  #btnVoltar{display:block;margin:18px auto 0;padding:12px 30px;border-radius:99px;box-shadow:0 6px 18px rgba(245,185,66,.3);transition:transform .15s}
+  #btnVoltar:hover{transform:translateY(-2px)}
+  #painel .opcoes button{display:flex;gap:14px;align-items:center;border-radius:14px;padding:14px 16px;transition:transform .15s,border-color .15s,box-shadow .15s}
+  #painel .opcoes button:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.35),0 0 0 1px var(--ambar)}
+  #painel .opcoes .letra{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;
+                         background:var(--painel);border:2px solid var(--ambar);color:var(--ambar)}
   @media (max-width:760px){
-    #painel{left:3vw;right:3vw;width:auto;top:auto;bottom:10px;max-height:62vh}
+    #painel{width:94vw;max-height:85vh}
     html,body{font-size:16px}
     nav{flex-wrap:nowrap;overflow-x:auto}
     nav button{flex:0 0 auto}
@@ -95,7 +120,40 @@
   .documento th{background:#e2d9c3}
   .ecran th,.ecran td{border-color:#2a5a45}
   .falta{color:#c0392b;font-weight:700}
-  .resumo li{margin-bottom:6px}
+  /* Cadeado de rodas (desafio 8) */
+  .cadeado{margin-top:12px;text-align:center}
+  .cadeado-titulo{font-size:.95rem;color:var(--suave);margin:0 0 10px}
+  .rodas{display:flex;justify-content:center;gap:10px;padding:14px 10px;background:linear-gradient(#2b3240,#1a1f29);
+         border:3px solid #c9a24a;border-radius:14px;box-shadow:inset 0 4px 12px rgba(0,0,0,.6)}
+  .roda{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .seta{background:var(--painel2);color:var(--ambar);border:1px solid var(--linha);border-radius:8px;width:54px;height:36px;cursor:pointer;font-size:14px}
+  .seta:hover{border-color:var(--ambar)}
+  .janela{width:54px;height:100px;overflow:hidden;border-radius:8px;cursor:ns-resize;user-select:none;
+          background:linear-gradient(#0a0d13,#cfd4db 28%,#fff 50%,#cfd4db 72%,#0a0d13);color:#111;
+          display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 28px/32px ui-monospace,Consolas,monospace}
+  .janela .ant,.janela .seg{opacity:.35;font-size:20px}
+  .janela.cima span{animation:rolaCima .18s ease-out}
+  .janela.baixo span{animation:rolaBaixo .18s ease-out}
+  @keyframes rolaCima{from{transform:translateY(32px)}to{transform:none}}
+  @keyframes rolaBaixo{from{transform:translateY(-32px)}to{transform:none}}
+  .cadeado .btn{margin-top:12px}
+  .abanar{animation:abanar .35s}
+  @keyframes abanar{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+  /* Animação do cofre */
+  .cofre-cena{position:relative;width:min(70vw,340px);aspect-ratio:1;perspective:1200px}
+  .cofre-interior{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fff6d0 0%,#f5b942 35%,#7a4a00 70%,#1a1206 100%);box-shadow:inset 0 0 40px #000}
+  .cofre-porta{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9aa6b8,#4a5568 55%,#232a36 100%);
+               border:10px solid #2b3240;box-shadow:0 20px 60px rgba(0,0,0,.7),inset 0 0 0 14px #3a4352;
+               transform-origin:left center;transition:transform 1.4s cubic-bezier(.6,.05,.3,1)}
+  .cofre-porta.aberta{transform:rotateY(-110deg)}
+  .volante{position:absolute;inset:30%;border-radius:50%;border:8px solid #c9d1dc;transition:transform 1.6s ease-in-out}
+  .volante span{position:absolute;left:50%;top:50%;width:150%;height:8px;background:#c9d1dc;border-radius:4px;transform:translate(-50%,-50%) rotate(var(--r))}
+  .volante i{position:absolute;inset:36%;border-radius:50%;background:var(--ambar)}
+  .volante.gira{transform:rotate(540deg)}
+  #cartaoFinal{animation:aparecer .7s ease-out}
+  @keyframes aparecer{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+  .decisao-final{background:rgba(76,195,138,.12);border:2px solid var(--verde);border-radius:12px;padding:16px 18px;font-size:1.1rem;margin-top:8px}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -142,29 +200,36 @@
     <div class="cena" id="cena">
       <img id="cenaImg" alt="">
     </div>
-    <p class="legenda-zonas">Os círculos numerados marcam objetos com pistas. Também podem abrir as pistas pelos botões abaixo.</p>
-    <div class="lista-pistas" id="listaPistas"></div>
+    <p class="legenda-zonas">Passem o cursor pela imagem para descobrir os objetos com pistas e cliquem para as abrir.</p>
     <section class="desafio" id="desafio" aria-live="polite"></section>
   </main>
 </div>
 
 <!-- Painel de pista -->
-<div id="painel" class="oculto" role="dialog" aria-modal="false" aria-labelledby="painelTitulo">
-  <h3 id="painelTitulo"></h3>
+<div id="fundoPainel" class="oculto"></div>
+<div id="painel" class="oculto" role="dialog" aria-modal="true" aria-labelledby="painelTitulo">
+  <div class="topo">
+    <span class="icone" id="painelIcone" aria-hidden="true">🔎</span>
+    <div><span class="etiqueta-topo" id="painelEtiqueta">Pista encontrada</span><h3 id="painelTitulo"></h3></div>
+    <button id="btnFechar" aria-label="Fechar">×</button>
+  </div>
   <div id="painelConteudo"></div>
   <button class="btn" id="btnVoltar">Voltar à sala</button>
 </div>
 
 <!-- ============ ECRÃ FINAL ============ -->
 <section id="final" class="ecra oculto">
-  <div class="cartao">
+  <div class="cofre-cena" id="cofreCena" aria-hidden="true">
+    <div class="cofre-interior"></div>
+    <div class="cofre-porta" id="cofrePorta">
+      <div class="volante" id="volante"><span style="--r:0deg"></span><span style="--r:45deg"></span><span style="--r:90deg"></span><span style="--r:135deg"></span><i></i></div>
+    </div>
+  </div>
+  <div class="cartao oculto" id="cartaoFinal">
     <h1>Cofre aberto!</h1>
-    <p><strong>A Presidente anunciou um alerta de saúde pública, reforçou a monitorização do ar e avançou para um estudo caso-controlo.</strong> Os dados justificam agir e investigar, mas ainda não provam que a fábrica causou os casos de asma.</p>
-    <p style="color:var(--ambar);font-weight:700">Uma só decisão, muitos dados: bem analisados.</p>
-    <p id="estatisticas"></p>
-    <h3>O que aprenderam em cada desafio</h3>
-    <ol class="resumo" id="resumo"></ol>
-    <button class="btn sec" id="btnRever">Rever as salas</button>
+    <p>Recomendação entregue à Presidente:</p>
+    <div class="decisao-final"><strong>C)</strong> Emitir um alerta de saúde pública, reforçar a monitorização do ar e avançar para um estudo analítico com dados individuais, por exemplo, um estudo caso-controlo.</div>
+    <p style="margin-top:18px"><button class="btn sec" id="btnRever">Rever as salas</button></p>
   </div>
 </section>
 
@@ -236,6 +301,7 @@ const SALAS = [
     {x:42,y:9,l:27,a:46, nome:"Calendário com folhas arrancadas", html:`<div class="documento"><strong>Histórico mensal de PM2,5</strong><table><tr><th>Mês</th><th>Estado</th></tr><tr><td>fevereiro a novembro</td><td>registado</td></tr><tr><td>dezembro</td><td class="falta">sem registo</td></tr><tr><td>janeiro</td><td class="falta">sem registo</td></tr></table></div>`},
     {x:13,y:66,l:39,a:30, nome:"Manual do sensor", html:`<div class="documento"><strong>Manual do sensor</strong><br>“O sensor deixa de registar acima de <strong>100 µg/m³</strong> (saturação).”</div>`},
     {x:50,y:64,l:20,a:26, nome:"Nota do técnico", html:`<div class="postit">“As falhas coincidiram com dias de nevoeiro e inversão térmica.”</div>`},
+    {x:2,y:6,l:36,a:55, nome:"Estante de dossiers", html:`<div class="documento"><strong>Glossário: tipos de dados em falta</strong><br><br><strong>MCAR</strong>: a falta acontece completamente ao acaso.<br><strong>MAR</strong>: a falta depende de outra variável que foi registada.<br><strong>MNAR</strong>: a falta depende do próprio valor que não foi registado.</div>`},
     {x:69,y:40,l:29,a:38, nome:"Monitor com gráfico", html:`<div class="ecran">Série de PM2,5 com dois intervalos sem dados.<br>Os valores sobem antes de cada falha.</div>`}
   ],
   pergunta:"Os dados em falta são MCAR, MAR ou MNAR?",
@@ -360,7 +426,7 @@ const SALAS = [
     {x:34,y:53,l:22,a:25, nome:"Tabuleiro cinzento — opção B", html:`<div class="documento"><strong>B)</strong> Não fazer nada, porque os dados têm limitações.</div>`},
     {x:58,y:53,l:21,a:25, nome:"Tabuleiro verde — opção C", html:`<div class="documento"><strong>C)</strong> Emitir um alerta de saúde pública, reforçar a monitorização do ar e avançar para um estudo analítico com dados individuais, por exemplo, um estudo caso-controlo.</div>`}
   ],
-  pergunta:"Cadeado 1: introduzam o código numérico de 4 algarismos.",
+  pergunta:"Cadeado 1: cliquem no mostrador do cofre, na imagem, e rodem as rodas até formar o código de 4 algarismos.",
   resposta:r=>r==="3673",
   erros:[
     [r=>/^\d+$/.test(r)&&r.length!==4,"O código tem 4 algarismos."],
@@ -431,21 +497,13 @@ function mostrarSala(i){
   $("salaTitulo").textContent = s.titulo; $("salaIntro").textContent = s.intro;
   const img = $("cenaImg"); img.src = "imagens/" + s.img; img.alt = s.alt;
   const cena = $("cena"); cena.querySelectorAll(".zona").forEach(z=>z.remove());
-  const lista = $("listaPistas"); lista.innerHTML = "";
-  let n = 0;
   s.zonas.forEach((z,k)=>{
-    n++;
     const b = document.createElement("button");
-    b.className = "zona" + (vistas[i].has(k) ? " vista" : "");
+    b.className = "zona";
     b.style.cssText = `left:${z.x}%;top:${z.y}%;width:${z.l}%;height:${z.a}%`;
-    b.setAttribute("aria-label", "Pista " + n + ": " + z.nome);
-    b.innerHTML = `<span class="marca" aria-hidden="true">${n}</span>`;
+    b.setAttribute("aria-label", "Pista: " + z.nome);
     b.dataset.k = k; b.onclick = () => abrirPista(i,k,b);
     cena.appendChild(b);
-    const t = document.createElement("button");
-    t.textContent = n + ". " + z.nome; if(vistas[i].has(k)) t.classList.add("vista");
-    t.dataset.k = k; t.onclick = () => abrirPista(i,k,t);
-    lista.appendChild(t);
   });
   desenharDesafio(); desenharNav();
   window.scrollTo({top:0});
@@ -454,16 +512,98 @@ function mostrarSala(i){
 function abrirPista(i,k,origem){
   const z = SALAS[i].zonas[k]; vistas[i].add(k); ultimoFoco = origem;
   $("painelTitulo").textContent = z.nome; $("painelConteudo").innerHTML = z.html;
-  $("painel").classList.remove("oculto"); $("btnVoltar").focus();
+  mostrarPainel("🔎", "Pista encontrada"); $("btnVoltar").focus();
+  if(i===7 && k===0 && !resolvidas[7]){
+    if(passo8===1){ montarCadeado($("painelConteudo")); $("painelIcone").textContent = "🔐"; $("painelEtiqueta").textContent = "Cadeado 1"; }
+    else abrirDecisao(false);
+  }
   document.querySelectorAll(`[data-k="${k}"]`).forEach(e=>e.classList.add("vista"));
 }
-function fecharPainel(){ $("painel").classList.add("oculto"); if(ultimoFoco){ ultimoFoco.focus({preventScroll:true}); ultimoFoco=null; } }
+/* ---------- Cadeado de rodas do desafio 8 ---------- */
+const codigoCofre = [0,0,0,0];
+function montarCadeado(el){
+  const w = document.createElement("div"); w.className = "cadeado";
+  w.innerHTML = `<p class="cadeado-titulo">Rodem cada roda (setas, roda do rato ou teclas ↑ ↓) e carreguem em “Abrir”.</p>
+    <div class="rodas" id="rodas">${codigoCofre.map((d,n)=>`
+      <div class="roda">
+        <button class="seta" data-n="${n}" data-d="1" aria-label="Algarismo ${n+1}: seguinte">▲</button>
+        <div class="janela" data-n="${n}" tabindex="0" role="spinbutton" aria-valuemin="0" aria-valuemax="9" aria-valuenow="${d}" aria-label="Algarismo ${n+1}">
+          <span class="ant">${(d+9)%10}</span><span class="atual">${d}</span><span class="seg">${(d+1)%10}</span>
+        </div>
+        <button class="seta" data-n="${n}" data-d="-1" aria-label="Algarismo ${n+1}: anterior">▼</button>
+      </div>`).join("")}
+    </div>
+    <button class="btn" id="btnAbrirCofre">Abrir</button>
+    <div id="feedbackCofre"></div>`;
+  el.appendChild(w);
+  w.querySelectorAll(".seta").forEach(b => b.onclick = () => rodar(+b.dataset.n, +b.dataset.d));
+  w.querySelectorAll(".janela").forEach(j => {
+    const n = +j.dataset.n;
+    j.addEventListener("wheel", e => { e.preventDefault(); rodar(n, e.deltaY > 0 ? 1 : -1); }, {passive:false});
+    j.addEventListener("keydown", e => {
+      if(e.key==="ArrowUp"){ e.preventDefault(); rodar(n,1); }
+      else if(e.key==="ArrowDown"){ e.preventDefault(); rodar(n,-1); }
+      else if(/^[0-9]$/.test(e.key)){ e.preventDefault(); const dif = +e.key - codigoCofre[n]; if(dif) rodar(n, dif);
+        const prox = w.querySelector(`.janela[data-n="${n+1}"]`); if(prox) prox.focus(); }
+      else if(e.key==="Enter"){ e.preventDefault(); abrirCofre(); }
+    });
+  });
+  $("btnAbrirCofre").onclick = abrirCofre;
+}
+
+function rodar(n, d){
+  codigoCofre[n] = ((codigoCofre[n] + d) % 10 + 10) % 10;
+  const j = document.querySelector(`.janela[data-n="${n}"]`); if(!j) return;
+  const v = codigoCofre[n];
+  j.querySelector(".ant").textContent = (v+9)%10; j.querySelector(".atual").textContent = v; j.querySelector(".seg").textContent = (v+1)%10;
+  j.setAttribute("aria-valuenow", v);
+  j.classList.remove("cima","baixo"); void j.offsetWidth; j.classList.add(d > 0 ? "cima" : "baixo");
+  som(1600, 0, 0.04, "square", 0.05);
+}
+
+function abrirCofre(){
+  const r = codigoCofre.join(""), s = SALAS[7];
+  if(s.resposta(r)){
+    som(90, 0, 0.35, "sine", 0.4); somCerto(0.15);
+    passo8 = 2; abrirDecisao(true); desenharNav(); desenharDesafio();
+    return;
+  }
+  const especifico = s.erros.find(([t])=>t(r));
+  $("feedbackCofre").innerHTML = `<div class="msg erro">${especifico ? especifico[1] : s.erroGenerico}</div>`;
+  const rodas = $("rodas"); rodas.classList.remove("abanar"); void rodas.offsetWidth; rodas.classList.add("abanar");
+  somErrado();
+}
+
+/* Sons curtos gerados no navegador */
+let audioCtx = null;
+function som(f, ini, dur, tipo="triangle", vol=0.18){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+    audioCtx = audioCtx || new AC();
+    const t0 = audioCtx.currentTime + 0.02 + ini, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = tipo; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0+0.02); g.gain.exponentialRampToValueAtTime(0.001, t0+dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t0); o.stop(t0+dur+0.05);
+  }catch(e){}
+}
+
+function somCerto(ini=0){ som(659.25, ini, 0.15); som(880, ini+0.12, 0.15); som(1318.5, ini+0.24, 0.35); }
+function somErrado(){ som(220, 0, 0.18, "square", 0.08); som(160, 0.18, 0.3, "square", 0.08); }
+
+function mostrarPainel(icone, etiqueta){
+  $("painelIcone").textContent = icone; $("painelEtiqueta").textContent = etiqueta;
+  const p = $("painel"); p.classList.remove("oculto","entra"); void p.offsetWidth; p.classList.add("entra");
+  $("fundoPainel").classList.remove("oculto"); p.scrollTop = 0;
+}
+function fecharPainel(){ $("painel").classList.add("oculto"); $("fundoPainel").classList.add("oculto"); if(ultimoFoco){ ultimoFoco.focus({preventScroll:true}); ultimoFoco=null; } }
 $("btnVoltar").onclick = fecharPainel;
+$("btnFechar").onclick = fecharPainel;
+$("fundoPainel").onclick = fecharPainel;
 document.addEventListener("keydown", e => { if(e.key==="Escape") fecharPainel(); });
 
 function desenharDesafio(){
   const s = SALAS[vista], d = $("desafio");
-  let html = "";
+  let html = ""; d.classList.remove("oculto");
   if(resolvidas[vista]){
     html = `<div class="msg ok"><strong>Resolvido.</strong> ${s.explicacao}</div>`;
     if(vista===7) html += `<div class="msg ok"><strong>Decisão:</strong> opção C. ${DECISAO.explicacao}</div>`;
@@ -472,13 +612,17 @@ function desenharDesafio(){
     const bs = $("btnSeguinte"); if(bs) bs.onclick = () => mostrarSala(atual);
     return;
   }
-  if(vista===7 && passo8===2){ desenharDecisao(); return; }
+  if(vista===7){
+    const h = passo8===1 ? ajudasHTML(7) : DECISAO.ajudas.slice(0,nivelDecisao).map(a=>`<div class="msg ajuda"><strong>Ajuda:</strong> ${a}</div>`).join("");
+    d.innerHTML = h; d.classList.toggle("oculto", !h);
+    return;
+  }
   html = `<label for="resposta">${s.pergunta}</label>
     <div class="linha-resp"><input id="resposta" autocomplete="off" inputmode="${vista===2||vista===5?"text":"decimal"}"><button class="btn" id="btnVerificar">Verificar</button></div>
     <div id="feedback"></div>${ajudasHTML(vista)}`;
   d.innerHTML = html;
   $("btnVerificar").onclick = verificar;
-  $("resposta").addEventListener("keydown", e => { if(e.key==="Enter") verificar(); });
+  $("resposta").addEventListener("keydown", e => { if(e.key==="Enter"){ e.preventDefault(); verificar(); } });
 }
 
 function ajudasHTML(i){
@@ -491,32 +635,36 @@ function verificar(){
   const s = SALAS[vista], bruto = $("resposta").value, r = norm(bruto), fb = $("feedback");
   if(!r){ fb.innerHTML = `<div class="msg erro">Escrevam uma resposta antes de verificar.</div>`; return; }
   if(s.resposta(r)){
-    if(vista===7){ passo8 = 2; desenharDecisao(true); desenharNav(); return; }
+    somCerto();
+    if(vista===7){ passo8 = 2; abrirDecisao(true); desenharNav(); return; }
     resolvidas[vista] = true; atual = vista + 1; desenharNav(); desenharDesafio();
     $("desafio").querySelector("#btnSeguinte")?.focus();
     return;
   }
+  somErrado();
   const especifico = s.erros.find(([t])=>t(r));
   fb.innerHTML = `<div class="msg erro">${especifico ? especifico[1] : s.erroGenerico} Tentem de novo.</div>`;
   $("resposta").select();
 }
 
-function desenharDecisao(acabouDeAbrir){
-  const d = $("desafio");
-  d.innerHTML = (acabouDeAbrir ? `<div class="msg ok">${SALAS[7].explicacao}</div>` : `<div class="msg ok">Cadeado 1 aberto (código 3673).</div>`) +
-    `<p><strong>Cadeado 2:</strong> que recomendação entregam à Presidente?</p>
+function abrirDecisao(acabouDeAbrir){
+  $("painelTitulo").textContent = "A decisão final";
+  $("painelConteudo").innerHTML = (acabouDeAbrir ? `<div class="msg ok">Código <strong>3673</strong> (35, 60, 75, 3). O primeiro cadeado abriu!</div>` : "") +
+    `<p><strong>Que recomendação entregam à Presidente?</strong></p>
      <div class="opcoes" role="group" aria-label="Opções de decisão">
-       <button data-op="A"><strong>A)</strong> Fechar imediatamente a fábrica, porque a causa está provada.</button>
-       <button data-op="B"><strong>B)</strong> Não fazer nada, porque os dados têm limitações.</button>
-       <button data-op="C"><strong>C)</strong> Emitir um alerta de saúde pública, reforçar a monitorização do ar e avançar para um estudo analítico com dados individuais, por exemplo, um estudo caso-controlo.</button>
-     </div><div id="feedback"></div>${DECISAO.ajudas.slice(0,nivelDecisao).map((h,n)=>`<div class="msg ajuda"><strong>Ajuda:</strong> ${h}</div>`).join("")}`;
-  d.querySelectorAll("[data-op]").forEach(b => b.onclick = () => escolher(b.dataset.op));
-  if(acabouDeAbrir) d.querySelector("[data-op]").focus();
+       <button data-op="A"><span class="letra">A</span><span>Fechar imediatamente a fábrica, porque a causa está provada.</span></button>
+       <button data-op="B"><span class="letra">B</span><span>Não fazer nada, porque os dados têm limitações.</span></button>
+       <button data-op="C"><span class="letra">C</span><span>Emitir um alerta de saúde pública, reforçar a monitorização do ar e avançar para um estudo analítico com dados individuais, por exemplo, um estudo caso-controlo.</span></button>
+     </div><div id="feedbackDecisao"></div>${DECISAO.ajudas.slice(0,nivelDecisao).map(h=>`<div class="msg ajuda"><strong>Ajuda:</strong> ${h}</div>`).join("")}`;
+  mostrarPainel("🔐", "Cadeado 2");
+  $("painelConteudo").querySelectorAll("[data-op]").forEach(b => b.onclick = () => escolher(b.dataset.op));
+  $("painelTitulo").setAttribute("tabindex","-1"); $("painelTitulo").focus();
 }
 
 function escolher(op){
-  if(op===DECISAO.certa){ resolvidas[7] = true; atual = 8; terminar(); return; }
-  $("feedback").innerHTML = `<div class="msg erro">${DECISAO.feedback[op]} Tentem de novo.</div>`;
+  if(op===DECISAO.certa){ ultimoFoco = null; resolvidas[7] = true; atual = 8; terminar(); return; }
+  somErrado();
+  $("feedbackDecisao").innerHTML = `<div class="msg erro">${DECISAO.feedback[op]} Tentem de novo.</div>`;
 }
 
 let nivelDecisao = 0;
@@ -524,7 +672,7 @@ $("btnAjuda").onclick = () => {
   if(ajudasUsadas >= MAX_AJUDAS || resolvidas[vista]) return;
   if(vista===7 && passo8===2){
     if(nivelDecisao >= 2) return;
-    ajudasUsadas++; nivelDecisao++; desenharDecisao(false);
+    ajudasUsadas++; nivelDecisao++; abrirDecisao(false); desenharDesafio();
   } else {
     if(nivelAjuda[vista] >= 2) return;
     ajudasUsadas++; nivelAjuda[vista]++;
@@ -535,14 +683,29 @@ $("btnAjuda").onclick = () => {
 };
 
 function terminar(){
-  clearInterval(temporizador);
-  const seg = Math.floor((Date.now()-inicio)/1000);
-  $("estatisticas").textContent = `Tempo: ${Math.floor(seg/60)} min ${seg%60} s · Ajudas usadas: ${ajudasUsadas} de ${MAX_AJUDAS}`;
-  $("resumo").innerHTML = SALAS.map(s=>`<li><strong>${s.titulo.split("— ")[1]}:</strong> ${s.conceito}</li>`).join("");
+  clearInterval(temporizador); fecharPainel();
   $("jogo").classList.add("oculto"); $("final").classList.remove("oculto");
-  $("final").querySelector("h1").setAttribute("tabindex","-1"); $("final").querySelector("h1").focus();
+  tocarMusica();
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ mostrarCartao(); return; }
+  setTimeout(()=>$("volante").classList.add("gira"), 50);
+  setTimeout(()=>$("cofrePorta").classList.add("aberta"), 1700);
+  setTimeout(mostrarCartao, 3400);
 }
+
+function mostrarCartao(){
+  $("cofreCena").classList.add("oculto"); $("cartaoFinal").classList.remove("oculto");
+  const h = $("cartaoFinal").querySelector("h1"); h.setAttribute("tabindex","-1"); h.focus();
+}
+
 $("btnRever").onclick = () => { $("final").classList.add("oculto"); $("jogo").classList.remove("oculto"); mostrarSala(0); };
+
+/* Música do cofre a abrir */
+function tocarMusica(){
+  [0,0.2,0.4,0.6,0.8,1.0,1.2,1.4].forEach(t => som(1800, t, 0.05, "square", 0.05)); // cliques do volante
+  som(90, 1.6, 0.35, "sine", 0.4);                                                   // "clunk" do trinco
+  [[523.25,1.9,0.25],[659.25,2.1,0.25],[783.99,2.3,0.25],[1046.5,2.5,1.0]].forEach(([f,t,d]) => som(f,t,d)); // fanfarra
+  [[523.25,2.5,1.0],[659.25,2.5,1.0]].forEach(([f,t,d]) => som(f,t,d,"sine",0.1));  // acorde final
+}
 </script>
 </body>
 </html>
