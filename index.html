@@ -49,16 +49,14 @@
   /* Cenário com zonas clicáveis */
   .cena{position:relative;width:100%;aspect-ratio:1672/941;border-radius:12px;overflow:hidden;border:1px solid var(--linha);background:#000}
   .cena img{width:100%;height:100%;display:block}
-  .zona{position:absolute;background:transparent;border:0;border-radius:10px;cursor:pointer;padding:0}
-  .zona:focus{outline:none}
-  .zona:focus-visible{outline:3px solid var(--ambar)} /* só aparece a quem navega com a tecla Tab */
+  .zona{position:absolute;background:transparent;border:2px dashed rgba(245,185,66,.0);border-radius:10px;cursor:pointer;padding:0}
+  .zona:hover,.zona:focus-visible{border-color:var(--ambar);background:rgba(245,185,66,.12)}
+  @media (hover:none){.zona{border-color:rgba(245,185,66,.35)}}
   .zona .marca{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;
                background:rgba(11,17,29,.85);border:2px solid var(--ambar);color:var(--ambar);
                font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
   .zona.vista .marca{border-color:var(--verde);color:var(--verde)}
-  .legenda-zonas{font-size:.9rem;color:var(--suave);margin:6px 0 0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
-  #contadorPistas{font-weight:700;color:var(--texto);background:var(--painel2);border:1px solid var(--linha);border-radius:99px;padding:2px 12px}
-  #contadorPistas.completo{color:var(--verde);border-color:var(--verde)}
+  .legenda-zonas{font-size:.9rem;color:var(--suave);margin:6px 0 0}
 
   /* Lista de pistas (alternativa em texto às zonas) */
   .lista-pistas{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
@@ -165,8 +163,8 @@
 <section id="inicio" class="ecra">
   <div class="cartao">
     <h1>Alerta em Vale do Ferro</h1>
-    <p><span class="etiqueta">⏱ cerca de 20 minutos</span><span class="etiqueta">👥 equipas de 3–4</span><span class="etiqueta">🔐 8 desafios</span></p>
-    <p>Vale do Ferro é uma cidade fictícia junto a uma fábrica de cimento. O centro de saúde registou um aumento de crises de asma em crianças, e os moradores culpam a fábrica. A Presidente da Câmara tem de anunciar uma decisão daqui a <strong>20 minutos</strong>: fechar a fábrica, não fazer nada ou tomar outra medida.</p>
+    <p><span class="etiqueta">⏱ cerca de 10 minutos</span><span class="etiqueta">👥 equipas de 3–4</span><span class="etiqueta">🔐 8 desafios</span></p>
+    <p>Vale do Ferro é uma cidade fictícia junto a uma fábrica de cimento. O centro de saúde registou um aumento de crises de asma em crianças, e os moradores culpam a fábrica. A Presidente da Câmara tem de anunciar uma decisão daqui a <strong>10 minutos</strong>: fechar a fábrica, não fazer nada ou tomar outra medida.</p>
     <p>Vocês são a equipa de epidemiologia chamada de urgência. Têm dados dos Censos (população), dos registos hospitalares (saúde) e da estação de qualidade do ar (ambiente). Cada fonte foi recolhida com períodos, unidades e critérios diferentes, e há erros pelo caminho.</p>
     <p><strong>Objetivo:</strong> resolver os 8 desafios, abrir o Cofre da Decisão e entregar à Presidente uma recomendação baseada em evidência.</p>
     <h3>Como jogar</h3>
@@ -176,7 +174,7 @@
       <li>Se errarem, podem tentar de novo sem penalização.</li>
       <li>O botão <strong>Ajuda</strong> dá uma pista extra. Só podem usá-lo <strong>2 vezes</strong> em todo o jogo.</li>
       <li>Podem usar calculadora. Podem voltar às salas já resolvidas em qualquer momento.</li>
-      <li>O cronómetro marca 20 minutos, mas o jogo não bloqueia quando o tempo acaba.</li>
+      <li>O cronómetro marca 10 minutos, mas o jogo não bloqueia quando o tempo acaba.</li>
     </ul>
     <p style="color:var(--suave);font-size:.9rem">Todos os dados e pessoas são fictícios. Os problemas, esses, são os que surgem quando se cruzam fontes reais.</p>
     <button class="btn" id="btnComecar">Começar</button>
@@ -189,7 +187,7 @@
     <span class="titulo">Alerta em Vale do Ferro</span>
     <span id="progresso" aria-live="polite">Desafio 1 de 8</span>
     <div class="info">
-      <span id="relogio" aria-label="Tempo restante">20:00</span>
+      <span id="relogio" aria-label="Tempo restante">10:00</span>
       <button class="btn sec" id="btnAjuda">Ajuda (2)</button>
     </div>
   </header>
@@ -202,7 +200,7 @@
     <div class="cena" id="cena">
       <img id="cenaImg" alt="">
     </div>
-    <p class="legenda-zonas"><span id="contadorPistas" aria-live="polite">Pistas encontradas: 0 de 5</span><span>Passem o cursor pela imagem para descobrir os objetos com pistas e cliquem para as abrir.</span></p>
+    <p class="legenda-zonas">Passem o cursor pela imagem para descobrir os objetos com pistas e cliquem para as abrir.</p>
     <section class="desafio" id="desafio" aria-live="polite"></section>
   </main>
 </div>
@@ -323,8 +321,8 @@ const SALAS = [
   img:"04_gabinete_escolas.png",
   alt:"Gabinete de saúde escolar com uma pilha de questionários, uma caixa selada, uma lupa, um dossier com o símbolo de hospital e um quadro de afixação.",
   zonas:[
-    {x:7,y:60,l:30,a:32, nome:"Questionários do inquérito escolar", html:`<div class="documento"><strong>Inquérito escolar</strong><br>Crianças com crises de asma identificadas: <strong>80</strong></div>`},
-    {x:65,y:59,l:31,a:38, nome:"Dossier do hospital", html:`<div class="documento"><strong>Registo hospitalar público</strong><br>Casos de crises de asma em crianças: <strong>60</strong></div>`},
+    {x:7,y:60,l:30,a:32, nome:"Questionários do inquérito escolar", html:`<div class="documento"><strong>Inquérito escolar</strong><br>Crianças com crises de asma identificadas: <strong>104</strong></div>`},
+    {x:65,y:59,l:31,a:38, nome:"Dossier do hospital", html:`<div class="documento"><strong>Registo hospitalar público</strong><br>Casos de crises de asma em crianças: <strong>78</strong></div>`},
     {x:70,y:12,l:24,a:31, nome:"Quadro de afixação", html:`<div class="documento"><strong>Nota metodológica</strong><br>As duas fontes referem-se ao <strong>mesmo período</strong>, à <strong>mesma população</strong> e à <strong>mesma definição de caso</strong>.</div>`},
     {x:37,y:51,l:23,a:28, nome:"Caixa selada", html:`<div class="postit">Bilhete: “Muitas famílias da freguesia B vão ao hospital privado do concelho vizinho.”</div>`},
     {x:49,y:83,l:16,a:15, nome:"Lupa", html:`<div class="documento">O inquérito escolar também tem limitações: depende do que as famílias reportam e pode falhar casos. Não é necessariamente uma referência completa.</div>`}
@@ -451,7 +449,7 @@ const DECISAO = {
 };
 
 /* ===================== LÓGICA DO JOGO ===================== */
-const MAX_AJUDAS = 2, TEMPO = 20*60;
+const MAX_AJUDAS = 2, TEMPO = 10*60;
 let atual = 0;            // desafio por resolver (0..7); 8 = terminado
 let vista = 0;            // sala que está no ecrã
 let passo8 = 1;           // passo do cofre (1 código, 2 decisão)
@@ -504,10 +502,10 @@ function mostrarSala(i){
     b.className = "zona";
     b.style.cssText = `left:${z.x}%;top:${z.y}%;width:${z.l}%;height:${z.a}%`;
     b.setAttribute("aria-label", "Pista: " + z.nome);
-    b.dataset.k = k; b.onclick = e => abrirPista(i,k, e.detail===0 ? b : null); // só devolve o foco se foi aberto por teclado
+    b.dataset.k = k; b.onclick = () => abrirPista(i,k,b);
     cena.appendChild(b);
   });
-  desenharDesafio(); desenharNav(); atualizarContador();
+  desenharDesafio(); desenharNav();
   window.scrollTo({top:0});
 }
 
@@ -519,12 +517,7 @@ function abrirPista(i,k,origem){
     if(passo8===1){ montarCadeado($("painelConteudo")); $("painelIcone").textContent = "🔐"; $("painelEtiqueta").textContent = "Cadeado 1"; }
     else abrirDecisao(false);
   }
-  atualizarContador();
-}
-function atualizarContador(){
-  const total = SALAS[vista].zonas.length, n = vistas[vista].size, c = $("contadorPistas");
-  c.textContent = `Pistas encontradas: ${n} de ${total}`;
-  c.classList.toggle("completo", n === total);
+  document.querySelectorAll(`[data-k="${k}"]`).forEach(e=>e.classList.add("vista"));
 }
 /* ---------- Cadeado de rodas do desafio 8 ---------- */
 const codigoCofre = [0,0,0,0];
